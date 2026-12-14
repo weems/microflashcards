@@ -1,0 +1,542 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Micro final flashcards</title>
+<meta name="claude:search" content="Flashcard study site for a microbiology final exam covering chapters 1-17 and the infectious disease systems. Type an answer, check it against the model answer, then grade yourself; cards you miss come back more often. Quizlet-style, with chapter filters and a searchable card list.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one narrow study column, chapter chips on top, big card in the middle, grading row below */
+:root{
+  --bg:#eef3f2; --panel:#ffffff; --ink:#10201f; --muted:#56706d; --line:#d3e0dd;
+  --accent:#0d7a6f; --accent-ink:#ffffff; --good:#15803d; --warn:#b45309; --bad:#b91c1c;
+  --good-bg:#dcf3e4; --bad-bg:#fbe0dc; --warn-bg:#fdecd0; --chip:#e1ebe9;
+  --f-head:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1716; --panel:#142320; --ink:#e4f0ee; --muted:#93aca8; --line:#264240;
+  --accent:#34c3b2; --accent-ink:#06201d; --good:#5fd98a; --warn:#f0b35a; --bad:#f28b82;
+  --good-bg:#14361f; --bad-bg:#3d1c1a; --warn-bg:#3a2b12; --chip:#1d322f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1716; --panel:#142320; --ink:#e4f0ee; --muted:#93aca8; --line:#264240;
+  --accent:#34c3b2; --accent-ink:#06201d; --good:#5fd98a; --warn:#f0b35a; --bad:#f28b82;
+  --good-bg:#14361f; --bad-bg:#3d1c1a; --warn-bg:#3a2b12; --chip:#1d322f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
+h1{font-family:var(--f-head);font-size:1.6rem;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.stats{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.stats b{color:var(--ink);font-weight:600}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;font:600 .92rem var(--f-body);color:var(--muted);cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 .78rem var(--f-mono);background:var(--chip);color:var(--ink);border:1px solid transparent;border-radius:99px;padding:4px 10px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.chip.ctl{background:none;border-color:var(--line);color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:14px;font-size:.86rem;color:var(--muted);align-items:center}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.meta{display:flex;justify-content:space-between;gap:8px;font:500 .74rem var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.diff{display:inline-flex;gap:3px;align-items:center}
+.diff i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.diff i.on{background:var(--warn)}
+.q{font-family:var(--f-head);font-size:1.5rem;line-height:1.3;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+textarea{width:100%;min-height:110px;resize:vertical;border:1.5px solid var(--line);border-radius:10px;padding:12px;font:inherit;background:var(--bg);color:var(--ink)}
+textarea:focus,button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:1px}
+textarea:disabled{opacity:.8}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 .95rem var(--f-body);border-radius:10px;padding:10px 18px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.btn.ghost{background:none;color:var(--accent)}
+.hint{font-size:.8rem;color:var(--muted)}
+.result{display:flex;flex-direction:column;gap:12px;border-top:1px dashed var(--line);padding-top:14px}
+.score{display:flex;align-items:center;gap:10px;font:600 .85rem var(--f-mono)}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden;max-width:220px}
+.bar span{display:block;height:100%;background:var(--accent)}
+.label{font:600 .7rem var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px}
+.ans{font-size:1.02rem;overflow-wrap:anywhere}
+.ans mark{background:var(--good-bg);color:var(--good);border-radius:3px;padding:0 2px}
+.ans u{text-decoration:none;background:var(--bad-bg);color:var(--bad);border-radius:3px;padding:0 2px}
+.yours{color:var(--muted);font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grades button{font:600 .9rem var(--f-body);padding:10px 4px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center}
+.grades button small{font:500 .68rem var(--f-mono);color:var(--muted)}
+.grades button[data-g="0"]{border-color:var(--bad);color:var(--bad)}
+.grades button[data-g="1"]{border-color:var(--warn);color:var(--warn)}
+.grades button[data-g="2"]{border-color:var(--accent);color:var(--accent)}
+.grades button[data-g="3"]{border-color:var(--good);color:var(--good)}
+.grades button.sug{background:var(--chip);box-shadow:0 0 0 2px currentColor}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px}
+input[type=search]{flex:1;min-width:180px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.item summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;justify-content:space-between;list-style:none}
+.item summary::-webkit-details-marker{display:none}
+.item .t{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
+.item .c{font:500 .68rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.item p{margin:8px 0 0;color:var(--muted);font-size:.93rem}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;align-self:center}
+.chapterbars{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.cb{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.82rem;display:flex;flex-direction:column;gap:5px}
+.cb .bar{max-width:none}
+.danger{color:var(--bad);border-color:var(--bad)}
+@media (max-width:480px){.q{font-size:1.25rem}.card{padding:16px}.grades button small{display:none}}
+@media (prefers-reduced-motion:no-preference){.bar span{transition:width .4s}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+
+<div class="wrap">
+  <header>
+    <h1>Microbiology final</h1>
+    <div class="stats" id="stats"></div>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-study" aria-selected="true">Study</button>
+    <button role="tab" id="tab-cards" aria-selected="false">All cards</button>
+  </nav>
+  <section id="filters" class="chips" aria-label="Chapters"></section>
+  <div class="opts">
+    <label for="onlyHard"><input type="checkbox" id="onlyHard"> Only cards I struggle with</label>
+    <label for="skipType"><input type="checkbox" id="skipType"> Skip typing (flip only)</label>
+  </div>
+  <main id="main"></main>
+</div>
+
+<script>
+const CARDS = [
+// ---------- Chapter 1
+["Ch 1","Define: microbe","An organism too small to be seen with the unaided eye. Needs a microscope. Includes bacteria, archaea, fungi, protozoa, algae and viruses."],
+["Ch 1","Define: mycology","The study of fungi (yeasts, molds, mushrooms)."],
+["Ch 1","Define: parasitology","The study of parasites (protozoa and helminths) and their vectors."],
+["Ch 1","Define: virology","The study of viruses."],
+["Ch 1","Define: microbiology","The study of microorganisms: their structure, growth, genetics, ecology, and their roles in disease and in the environment."],
+["Ch 1","Define: pathogenic","Able to cause disease. A pathogen is a microbe that causes disease."],
+["Ch 1","Define: decomposers","Microbes that break down dead organic matter and wastes, recycling carbon, nitrogen and other nutrients back into the environment."],
+["Ch 1","Define: asepsis","The absence of significant contamination by microbes. Practices that prevent microbes from entering a sterile site (for example, aseptic surgery and technique)."],
+["Ch 1","Define: chemotherapy","The use of chemical drugs to treat disease by killing or inhibiting pathogens (or cancer cells) in the body."],
+["Ch 1","Contribution of Anton van Leeuwenhoek","Built single-lens microscopes and was the first to observe and describe living microorganisms (his animalcules) in the 1600s."],
+["Ch 1","Contribution of Watson & Crick","Described the double helix structure of DNA (1953)."],
+["Ch 1","Contribution of Louis Pasteur","Disproved spontaneous generation (swan-neck flask experiments), showed microbes cause fermentation and spoilage, developed pasteurization, and made vaccines (rabies, anthrax). Supported the germ theory."],
+["Ch 1","Contribution of Robert Koch","Established Koch's postulates, developed pure culture techniques on solid media, and identified the causes of anthrax, tuberculosis and cholera."],
+["Ch 1","Contribution of Joseph Lister","Introduced antiseptic technique in surgery using carbolic acid (phenol) on wounds, instruments and surgeon's hands, which cut postoperative infections."],
+["Ch 1","What is the Germ Theory of Disease?","Specific microorganisms (germs) cause specific diseases."],
+["Ch 1","What are Koch's postulates?","1) The same pathogen is found in every case of the disease. 2) The pathogen is isolated and grown in pure culture. 3) The pure culture causes the disease when inoculated into a healthy host. 4) The same pathogen is re-isolated from the experimentally infected host."],
+["Ch 1","How do the Germ Theory and Koch's postulates relate?","The germ theory is the idea that microbes cause disease. Koch's postulates are the experimental steps used to prove that a particular microbe causes a particular disease."],
+["Ch 1","Name the major groups of organisms studied in microbiology.","Bacteria, archaea, fungi, protozoa, algae, viruses, and parasitic helminths (worms)."],
+// ---------- Chapter 3
+["Ch 3","Brightfield microscope: use","Visible light passes through a stained specimen, which looks dark against a bright background. The standard microscope for stained cells (for example, Gram stains)."],
+["Ch 3","Darkfield microscope: use","A special stop blocks direct light, so the specimen appears bright against a dark background. Used to see live, unstained cells that are too thin to stain, such as spirochetes (Treponema)."],
+["Ch 3","Phase-contrast microscope: use","Converts differences in refractive index into differences in contrast. Shows internal structures of live, unstained cells and their motility."],
+["Ch 3","Fluorescence microscope: use","Uses ultraviolet light to excite fluorescent dyes or antibody-linked tags so the specimen glows. Used to identify specific pathogens and for diagnosis (fluorescent antibody tests)."],
+["Ch 3","Electron microscopes (TEM and SEM): use","Use beams of electrons for very high magnification and resolution, to see viruses and fine cell structure. TEM transmits electrons through a thin section to show internal structure. SEM scans the surface to give a 3-D view of the exterior."],
+["Ch 3","Simple vs differential stains","Simple stains use one dye and show cell shape, size and arrangement. Differential stains use more than one dye to separate cells or structures into groups (Gram stain, acid-fast stain, endospore stain)."],
+["Ch 3","List the four steps of the Gram stain.","1) Crystal violet (primary stain). 2) Gram's iodine (mordant). 3) Alcohol or acetone (decolorizer). 4) Safranin (counterstain). Gram-positive cells stay purple; Gram-negative cells turn pink/red."],
+["Ch 3","Define: pure culture","A culture containing only one species of microbe, usually grown from a single colony."],
+["Ch 3","Define: smear","A thin film of microbes spread on a slide, dried and fixed, ready for staining."],
+["Ch 3","Define: aseptic technique","Methods that prevent contamination of cultures, the lab and the worker by unwanted microbes (flaming loops, sterile media, working near a flame)."],
+["Ch 3","Define: streak plate","A method for isolating individual colonies by streaking a loop in a pattern across an agar plate so cells are progressively diluted."],
+["Ch 3","Define: agar","A solidifying agent (seaweed polysaccharide) added to media. Liquid at about 100 C, solid at about 40 C. Most microbes cannot digest it."],
+["Ch 3","Define: inoculation","Introducing a sample of microbes into a medium."],
+["Ch 3","Define: broth","A liquid culture medium (no agar). Growth makes it turbid."],
+["Ch 3","Define: colony","A visible mass of cells on solid medium that arises from a single cell or spore (one colony-forming unit)."],
+["Ch 3","Define: mixed culture","A culture containing two or more species of microbes."],
+["Ch 3","Define: lyophilization","Freeze-drying: removing water under a vacuum from a frozen culture to preserve it long term."],
+["Ch 3","Define: incubation","Holding inoculated cultures under controlled conditions (temperature, humidity, gases) so microbes grow."],
+["Ch 3","Define: anaerobic vs aerobic","Aerobic means growing in the presence of oxygen. Anaerobic means growing without oxygen."],
+["Ch 3","Chemically defined, complex and living media","Chemically defined: exact chemical composition is known. Complex: contains extracts (beef, yeast, soy) so exact composition is unknown (nutrient agar, TSA). Living: cells, embryos or animals, used for viruses and obligate intracellular bacteria."],
+["Ch 3","Selective medium","Contains substances that favor growth of certain microbes while inhibiting others (for example, mannitol salt agar allows halophilic staphylococci; MacConkey allows gram-negatives)."],
+["Ch 3","Differential medium","Contains indicators that show visible differences between microbes growing on it (for example, blood agar shows hemolysis; MacConkey shows lactose fermenters)."],
+["Ch 3","Enrichment medium","Contains specific nutrients that encourage growth of a particular, often scarce, organism in a mixed sample (typically a broth)."],
+["Ch 3","List the five I's of culturing microorganisms.","Inoculation, Incubation, Isolation, Inspection, Identification."],
+["Ch 3","Five I's: Isolation","Separating one species from a mixed population, usually with streak, spread or pour plates, so that individual colonies form."],
+["Ch 3","Five I's: Inspection","Observing the culture for growth characteristics: colony shape, color, texture, and Gram stain and microscopic features."],
+["Ch 3","Five I's: Identification","Determining the species through biochemical tests, staining, serology or genetic methods."],
+// ---------- Chapter 4
+["Ch 4","Basic shapes of bacteria","Coccus (sphere), bacillus (rod), spiral (vibrio = curved rod, spirillum = rigid spiral, spirochete = flexible spiral)."],
+["Ch 4","Bacterial groupings (arrangements)","Cocci: diplococci (pairs), streptococci (chains), staphylococci (grape-like clusters), tetrads (4), sarcinae (cubes of 8). Bacilli: diplobacilli, streptobacilli, palisades. Arrangement depends on planes of division."],
+["Ch 4","Prokaryotes vs eukaryotes: size","Prokaryotes are smaller (about 0.2-2 micrometers). Eukaryotes are larger (about 10-100 micrometers)."],
+["Ch 4","Prokaryotes vs eukaryotes: organelles and nucleus","Prokaryotes lack membrane-bound organelles and have a nucleoid (a single circular chromosome, no nuclear membrane). Eukaryotes have membrane-bound organelles and a true nucleus enclosed by a nuclear envelope."],
+["Ch 4","Prokaryotes vs eukaryotes: cell surface","Prokaryotes: cell wall of peptidoglycan (bacteria); membranes lack sterols (except mycoplasmas). Eukaryotes: cell wall, if present, is chitin (fungi) or cellulose (plants, algae), and membranes contain sterols."],
+["Ch 4","Prokaryotes vs eukaryotes: ribosomes and DNA","Prokaryotes: 70S ribosomes, one circular chromosome, often plasmids, divide by binary fission. Eukaryotes: 80S ribosomes, multiple linear chromosomes, mitosis."],
+["Ch 4","Prokaryotic structure: capsule","A well-organized outer layer of polysaccharide (or protein) outside the cell wall. Protects against phagocytosis, so it is a virulence factor. Aids attachment."],
+["Ch 4","Prokaryotic structure: cell wall","A rigid layer of peptidoglycan that gives shape and prevents the cell from bursting (osmotic lysis)."],
+["Ch 4","Prokaryotic structure: cell membrane","Phospholipid bilayer with proteins. Selectively permeable; controls transport of nutrients and wastes; site of energy production (electron transport) and of enzymes."],
+["Ch 4","Prokaryotic structure: glycocalyx","The sticky outer coating of polysaccharide that surrounds cells (includes capsule and slime layer). Protects and helps the cell attach to surfaces (biofilms)."],
+["Ch 4","Prokaryotic structure: flagella","Long protein filaments that rotate to give motility (movement toward or away from stimuli: chemotaxis)."],
+["Ch 4","Prokaryotic structure: pili (fimbriae)","Short, hair-like protein appendages used to attach to surfaces and host cells. Sex pili join cells for conjugation (DNA transfer)."],
+["Ch 4","Prokaryotic structure: ribosome","Site of protein synthesis (translation). Prokaryotic ribosomes are 70S (30S + 50S subunits); many antibiotics target them."],
+["Ch 4","Prokaryotic structure: endospores","Dormant, highly resistant structures formed by some Gram-positive bacteria (Bacillus, Clostridium) under starvation. Survive heat, chemicals and drying. Used for survival, not reproduction."],
+["Ch 4","Prokaryotic structure: outer membrane","An extra lipid bilayer outside the thin peptidoglycan layer of Gram-negative bacteria. Contains LPS (endotoxin) and porins; it is a barrier to many antibiotics and dyes."],
+["Ch 4","Gram-positive cell wall","Thick peptidoglycan layer with teichoic acids. No outer membrane. Retains crystal violet and stains purple."],
+["Ch 4","Gram-negative cell wall","Thin peptidoglycan layer surrounded by an outer membrane containing lipopolysaccharide (LPS) and porins; periplasmic space present. Loses crystal violet, takes up safranin, stains pink."],
+// ---------- Chapter 5
+["Ch 5","Define: mycelium","A mass of hyphae; the vegetative body of a mold."],
+["Ch 5","Define: hyphae","Long, branching filaments of fungi. Can be septate (with cross-walls) or non-septate (coenocytic)."],
+["Ch 5","Define: yeast","A single-celled fungus that reproduces by budding."],
+["Ch 5","Define: spores (fungal)","Reproductive cells of fungi, formed sexually or asexually, that spread and germinate into new fungal growth."],
+["Ch 5","Define: dimorphic","A fungus that grows as a yeast at body temperature (37 C) and as a mold at room temperature (25 C), as in Histoplasma."],
+["Ch 5","Define: mold","A multicellular fungus made of hyphae that grows as fuzzy filamentous colonies."],
+["Ch 5","Define: trophozoite","The active, feeding, motile stage of a protozoan."],
+["Ch 5","Define: cyst","The dormant, resistant stage of a protozoan, which survives harsh conditions and is often the infective form."],
+["Ch 5","Define: vector (arthropods)","An animal, usually an arthropod such as a mosquito, tick or flea, that transmits a pathogen from one host to another."],
+["Ch 5","Control and treatment of eukaryotic microbes","Control: sanitation, clean water, hygiene, vector control, food safety, avoiding exposure. Treatment is harder because eukaryotic cells resemble human cells; drugs must have selective toxicity (antifungals such as amphotericin B and azoles that target ergosterol; antiprotozoal and anthelmintic drugs)."],
+// ---------- Chapter 6
+["Ch 6","Major structural components of a virus","Nucleic acid genome (DNA or RNA, not both) surrounded by a protein capsid made of capsomeres. Some have an outer lipid envelope with spikes. Nucleocapsid = genome + capsid."],
+["Ch 6","Define: bacteriophage","A virus that infects bacteria."],
+["Ch 6","Define: cytopathic effect","Visible damage or change in host cells caused by viral infection (cell rounding, syncytia, lysis, inclusion bodies)."],
+["Ch 6","Define: latency","A dormant state in which the viral genome stays in the host cell without producing virions, and can be reactivated later (herpesviruses such as varicella-zoster)."],
+["Ch 6","Define: lysogeny","A phage infection in which the phage DNA integrates into the bacterial chromosome as a prophage and replicates with the host without lysing it."],
+["Ch 6","Define: naked virus","A virus that has no envelope. Only a capsid surrounds its genome."],
+["Ch 6","Define: virion","A complete, mature, infectious viral particle outside a host cell."],
+["Ch 6","Define: viroid","An infectious particle made of a short, circular strand of naked RNA with no capsid. Infects plants."],
+["Ch 6","Define: prion","An infectious protein (misfolded PrP) with no nucleic acid. Causes spongiform encephalopathies such as mad cow disease and Creutzfeldt-Jakob disease."],
+["Ch 6","Classification of animal viruses","Based on the type of nucleic acid (DNA or RNA; single- or double-stranded), the capsid shape (symmetry), the presence of an envelope, size, and host range or disease (family names)."],
+["Ch 6","Steps of the lytic cycle","Attachment (adsorption), penetration, replication (synthesis of nucleic acid and proteins), assembly (maturation), and release (lysis). The host cell is killed."],
+// ---------- Chapter 7
+["Ch 7","Define: binary fission","Asexual reproduction in which a bacterial cell grows, replicates its DNA, and divides into two identical daughter cells."],
+["Ch 7","Define: thermophile","A microbe that prefers high temperatures (about 45-80 C)."],
+["Ch 7","Define: halophile","A microbe that requires or tolerates high salt concentrations."],
+["Ch 7","Define: mesophile","A microbe that grows best at moderate temperatures (about 20-45 C). Includes most human pathogens (optimum about 37 C)."],
+["Ch 7","Define: trace elements","Inorganic nutrients needed in very small amounts as enzyme cofactors (zinc, copper, manganese, molybdenum, etc.)."],
+["Ch 7","Define: strict (obligate) aerobe","A microbe that requires oxygen to grow."],
+["Ch 7","Define: microaerophile","A microbe that needs oxygen but at a lower concentration than in air (about 2-10%)."],
+["Ch 7","Define: organic growth factors","Organic compounds a microbe cannot make itself and must obtain from the environment (vitamins, amino acids, purines, pyrimidines)."],
+["Ch 7","Define: doubling (generation) time","The time required for a population of cells to double in number. Varies by species and conditions (E. coli about 20 minutes)."],
+["Ch 7","Define: strict (obligate) anaerobe","A microbe that cannot grow in the presence of oxygen (lacks enzymes to detoxify it)."],
+["Ch 7","Define: facultative anaerobe","A microbe that grows with or without oxygen but prefers oxygen when it is present (it switches between respiration and fermentation)."],
+["Ch 7","Define: psychrophile","A microbe that grows best at cold temperatures (below about 15 C). Can spoil refrigerated food."],
+["Ch 7","The four phases of the bacterial growth curve","1) Lag: cells adapt and synthesize enzymes, no net increase. 2) Log (exponential): rapid growth at a constant rate. 3) Stationary: growth equals death, nutrients run low and wastes accumulate. 4) Death (decline): cells die faster than they divide."],
+["Ch 7","Which growth phase is most vulnerable to antibiotics and why?","The log phase. Cells are actively growing, building cell walls and synthesizing proteins and DNA, which is what most antibiotics target."],
+["Ch 7","Factors necessary for bacterial growth","Nutrients (carbon, nitrogen, minerals and growth factors to build cell parts and make energy), water, suitable temperature, oxygen condition, pH, and osmotic (salt) conditions."],
+["Ch 7","How are temperature, oxygen and pH controlled in the lab?","Temperature: incubators, water baths. Oxygen: anaerobic jars or chambers, candle jars (CO2), thioglycollate broth. pH: buffers added to the medium."],
+// ---------- Chapter 8
+["Ch 8","Metabolism and the flow of materials in microbes","Metabolism is all the chemical reactions in a cell. Catabolic reactions break nutrients down and release energy (ATP). Anabolic reactions use that energy to build cell components. Enzymes control the reactions."],
+["Ch 8","Define: anabolism","Biosynthesis. Reactions that build complex molecules from simpler ones and consume energy."],
+["Ch 8","Define: catabolism","Reactions that break down complex molecules into simpler ones and release energy."],
+["Ch 8","Define: aerobic respiration","Breakdown of glucose using oxygen as the final electron acceptor (glycolysis, Krebs cycle, electron transport chain). Gives the most ATP (about 36-38)."],
+["Ch 8","Define: fermentation","Breaking down glucose without oxygen and without an electron transport chain, with an organic molecule as the final electron acceptor. Makes little ATP and end products such as lactic acid or ethanol."],
+["Ch 8","Define: ATP","Adenosine triphosphate. The cell's main energy currency, whose high-energy phosphate bonds fuel cellular work."],
+["Ch 8","Define: enzymes","Protein catalysts that speed up chemical reactions by lowering activation energy. They are specific to their substrates and are not used up."],
+["Ch 8","Define: anaerobic respiration","Respiration that uses an electron transport chain with an inorganic molecule other than oxygen (nitrate, sulfate, carbonate) as the final electron acceptor."],
+["Ch 8","Nutritional classes of microbes","Autotrophs use CO2 as the carbon source; heterotrophs use organic carbon. Phototrophs get energy from light; chemotrophs from chemicals. Combined: photoautotroph, chemoautotroph, photoheterotroph, chemoheterotroph (most pathogens)."],
+// ---------- Chapter 9
+["Ch 9","Replication vs gene expression","Replication copies the DNA to make two identical copies (before cell division). Gene expression uses the DNA to make functional products: transcription (DNA to RNA) and translation (RNA to protein)."],
+["Ch 9","Describe DNA replication","Helicase unwinds and separates the double helix at the replication fork. Primase makes RNA primers. DNA polymerase adds nucleotides using each strand as a template (semiconservative). Leading strand is continuous; lagging strand is made in Okazaki fragments joined by ligase."],
+["Ch 9","Describe transcription","RNA polymerase reads the DNA template strand at a promoter and builds a complementary mRNA strand (A pairs with U) until a terminator."],
+["Ch 9","Describe translation","Ribosomes read mRNA codons (3 bases) and tRNA anticodons bring in the matching amino acids, which are joined by peptide bonds into a polypeptide. Starts at AUG (start codon) and ends at a stop codon."],
+["Ch 9","How does the microbial genome change by mutation?","A mutation is a permanent change in the DNA base sequence. It can occur spontaneously or be induced by mutagens (radiation, chemicals). It can change the protein made and the phenotype."],
+["Ch 9","Types of mutations (examples)","Point (base substitution): silent, missense, nonsense. Frameshift (insertion or deletion of bases not in multiples of 3). Also large insertions, deletions, and inversions."],
+["Ch 9","Silent, missense and nonsense mutations","Silent: the codon change still codes for the same amino acid. Missense: codes for a different amino acid. Nonsense: creates a premature stop codon, so the protein is truncated."],
+// ---------- Chapter 11
+["Ch 11","Define: sterilization","Destruction or removal of all living microbes, including endospores and viruses."],
+["Ch 11","Define: disinfection","Destroying most pathogens, usually on inanimate objects using chemicals or heat. Does not kill all microbes or spores."],
+["Ch 11","Define: antisepsis","Using chemicals on living tissue (skin) to reduce or inhibit microbes."],
+["Ch 11","Define: preservation","Slowing or preventing microbial growth and spoilage in food and other products (for example drying, salting, refrigerating)."],
+["Ch 11","Meaning of -cide vs -stasis","-cide means the agent kills (bactericide, fungicide, virucide). -stasis (or -static) means it inhibits growth without killing (bacteriostatic); growth resumes when the agent is removed."],
+["Ch 11","How does moist heat kill microbes?","It denatures and coagulates proteins (enzymes) and destroys membranes. Boiling kills vegetative cells in about 10 minutes but not all spores."],
+["Ch 11","Pasteurization","A mild heat treatment that kills pathogens and reduces spoilage organisms in milk and other beverages without sterilizing (flash: 72 C for 15 s)."],
+["Ch 11","Boiling","Boiling water (100 C) for about 10 minutes kills vegetative bacteria, fungi and many viruses. It does not reliably kill endospores, so it is disinfection, not sterilization."],
+["Ch 11","Autoclaving","Steam under pressure, 121 C and 15 psi for 15 minutes or more. The pressure raises the temperature above boiling, so endospores are killed. The standard for sterilizing media and instruments."],
+["Ch 11","Methods of dry heat sterilization","Hot air oven (160-170 C for about 2 hours) and incineration (flaming loops, burning). Dry heat oxidizes cell components and needs higher temperatures and longer times than moist heat."],
+["Ch 11","Two types of radiant energy in microbial control","Ionizing radiation (gamma rays, X-rays, electron beams) penetrates and damages DNA and makes free radicals. Sterilizes plastic supplies, medical devices and some food. Non-ionizing radiation (ultraviolet light, 260 nm) causes thymine dimers in DNA; poor penetration, so it disinfects surfaces and air."],
+["Ch 11","Action of cold on microbes","Low temperatures slow metabolism and growth, so they are microbistatic, not microbicidal. Refrigeration preserves food; freezing stops growth but does not reliably kill."],
+["Ch 11","Action of drying (desiccation)","Removing water stops metabolism and prevents growth (microbistatic). Many cells survive and revive when rehydrated. Used to preserve foods (jerky, dried fruit)."],
+["Ch 11","Action of osmotic strength","High salt or sugar concentrations draw water out of cells (plasmolysis), which inhibits growth. Used in food preservation (salted meat, jams)."],
+// ---------- Chapter 12
+["Ch 12","Define: antibiotics","Substances produced naturally by microorganisms (bacteria, fungi) that inhibit or kill other microbes."],
+["Ch 12","Define: synthetic drugs","Antimicrobial drugs made entirely in the lab by chemical synthesis (sulfonamides, quinolones, isoniazid)."],
+["Ch 12","Define: selective toxicity","A drug harms the pathogen but not the host cells, because it targets a structure or process the pathogen has and the host lacks."],
+["Ch 12","Narrow vs broad spectrum","Narrow-spectrum drugs act on a limited range of microbes (only Gram-positives, for example). Broad-spectrum drugs act on a wide range of microbes (Gram-positive and Gram-negative), but disturb normal flora and may cause superinfection."],
+["Ch 12","Define: competitive inhibitor","A molecule that resembles an enzyme's normal substrate and binds the active site, blocking the real substrate (sulfa drugs mimic PABA)."],
+["Ch 12","Define: antiviral","A drug that interferes with viral replication (acyclovir, oseltamivir, antiretrovirals) without destroying host cells."],
+["Ch 12","Define: antifungal","A drug that treats fungal infections (amphotericin B, nystatin, fluconazole) by targeting the fungal membrane (ergosterol) or wall."],
+["Ch 12","Define: antimycobacterial","A drug used against Mycobacterium (TB, leprosy): isoniazid, rifampin, ethambutol, pyrazinamide. Multiple drugs are used for months."],
+["Ch 12","Define: antiparasitic","A drug used against protozoa and helminths (metronidazole, chloroquine, ivermectin, praziquantel)."],
+["Ch 12","Cell wall synthesis inhibitors (examples)","Penicillins, cephalosporins, carbapenems, vancomycin, bacitracin. Block peptidoglycan cross-linking, so growing cells lyse."],
+["Ch 12","Cell membrane disruptors (examples)","Polymyxin (Gram-negatives), amphotericin B and nystatin (antifungals, bind ergosterol), daptomycin."],
+["Ch 12","Protein synthesis inhibitors (examples)","Aminoglycosides (streptomycin, gentamicin), tetracyclines, macrolides (erythromycin, azithromycin), chloramphenicol. They bind the bacterial 30S or 50S ribosomal subunit."],
+["Ch 12","Nucleic acid synthesis inhibitors (examples)","Fluoroquinolones (ciprofloxacin; inhibit DNA gyrase) and rifampin (inhibits RNA polymerase)."],
+["Ch 12","Folic acid synthesis inhibitors (examples)","Sulfonamides (sulfa drugs) and trimethoprim. Block steps in making folic acid, needed for nucleotides. Humans get folate from the diet, so the drugs are selective."],
+// ---------- Chapter 13
+["Ch 13","Define: normal flora","Microbes that live on and in the body of healthy people, usually without harm. Also called microbiota."],
+["Ch 13","Define: resident flora","Normal flora that permanently colonize a body site."],
+["Ch 13","Define: transient flora","Microbes that are temporarily present on the body for hours to weeks and do not establish permanently."],
+["Ch 13","Define: opportunists","Microbes that are normally harmless but cause disease when the host is weakened or the microbe gets to an unusual site (Candida, E. coli in the urinary tract)."],
+["Ch 13","Define: commensalism","A symbiosis in which one organism benefits and the other is neither helped nor harmed."],
+["Ch 13","Define: mutualism","A symbiosis in which both organisms benefit (gut bacteria making vitamin K while using our nutrients)."],
+["Ch 13","Define: parasitism","A symbiosis in which one organism (parasite) benefits at the expense of the host."],
+["Ch 13","Define: symbiosis","A close, long-term relationship between two different organisms (mutualism, commensalism or parasitism)."],
+["Ch 13","Define: disease","Any change from the normal state of health, an impairment of body function, often caused by an infection."],
+["Ch 13","Normal flora of the skin","Dry, salty, acidic, with lysozyme and fatty acids. Staphylococcus epidermidis, S. aureus, Propionibacterium acnes, Corynebacterium, and Candida."],
+["Ch 13","Normal flora of the conjunctivae","Washed by tears with lysozyme, so few microbes. Staphylococcus epidermidis, S. aureus, diphtheroids (Corynebacterium), and some streptococci."],
+["Ch 13","Normal flora of the nasal cavity and nasopharynx","Warm, moist and sheltered. Staphylococcus aureus and S. epidermidis, Streptococcus, Haemophilus, Neisseria and diphtheroids. S. aureus is carried in the anterior nares."],
+["Ch 13","Normal flora of the mouth","Warm, moist, with nutrients and saliva (lysozyme). Viridans streptococci (S. mutans, S. salivarius), Lactobacillus, Neisseria, Actinomyces, Candida. Cause plaque and dental caries."],
+["Ch 13","Normal flora of the intestinal tract","Large intestine is anaerobic and nutrient-rich with the most microbes in the body. Bacteroides, Bifidobacterium, E. coli, Enterococcus, Clostridium, Lactobacillus. Help with digestion and make vitamins K and B."],
+["Ch 13","Normal flora of the vagina","Acidic (pH about 4) due to lactic acid, from glycogen in cells. Lactobacillus dominates; Candida and Gardnerella may be present. Antibiotics can upset the balance."],
+["Ch 13","Normal flora of the urethra","Mostly sterile above the distal portion. The distal urethra has staphylococci, streptococci, diphtheroids, and some enteric bacteria. Flushed by urine."],
+["Ch 13","Mechanical (structural) surface defenses","Intact skin and mucous membranes are physical barriers; shedding of the epidermis; ciliary escalator; coughing, sneezing; flushing of tears, urine, saliva; vomiting and diarrhea."],
+["Ch 13","Biochemical surface defenses","Lysozyme (tears, saliva), acidic skin and stomach, sebum (fatty acids), vaginal acidity, defensins, digestive enzymes and bile, and normal flora competing with invaders."],
+["Ch 13","Define: infection","The entry and multiplication of a microbe in a host. It may or may not cause disease."],
+["Ch 13","Define: reservoir","The natural habitat or source in which a pathogen lives and multiplies (humans, animals, soil, water)."],
+["Ch 13","Portal of entry vs portal of exit","Portal of entry: how a pathogen gets into the host (skin breaks, respiratory, GI, urogenital, parenteral). Portal of exit: how it leaves the host (respiratory droplets, feces, urine, blood, skin lesions)."],
+["Ch 13","Define: communicable","An infectious disease that can be spread from one person to another (directly or indirectly)."],
+["Ch 13","Define: vector","A living organism (usually an arthropod) that carries a pathogen from one host to another. Can be mechanical or biological."],
+["Ch 13","Define: fomite","A non-living object that carries and transmits pathogens (doorknobs, towels, needles)."],
+["Ch 13","Define: phagocytosis","Engulfing and digesting of particles or microbes by phagocytes (neutrophils, macrophages)."],
+["Ch 13","Define: toxins","Poisonous substances produced by microbes. Exotoxins are secreted proteins (very potent, specific). Endotoxin is LPS from the outer membrane of Gram-negative bacteria released when the cells die."],
+["Ch 13","Exotoxin vs endotoxin","Exotoxins: proteins secreted by Gram-positives (and some Gram-negatives), highly toxic, specific effects, heat-labile, can be made into toxoids. Endotoxin: lipid A of LPS in the Gram-negative outer membrane; released at lysis; fever, shock; less specific; heat-stable."],
+["Ch 13","Challenges that face pathogens","1) Reaching a susceptible host (transmission). 2) Gaining entry through a portal of entry. 3) Attaching to host cells (adhesins, pili). 4) Surviving host defenses (capsule, evading phagocytosis). 5) Multiplying and damaging the host (toxins, enzymes). 6) Exiting the host to infect others."],
+["Ch 13","Transmission: respiratory droplets (airborne)","Spread by droplets from coughing, sneezing and talking, or in aerosols (common cold, influenza, TB, pertussis, meningitis)."],
+["Ch 13","Transmission: contact (direct and indirect)","Direct: touching, kissing, sex (STIs). Indirect: via fomites, or through food, water, and air."],
+["Ch 13","Transmission: parenteral","Introduced directly into the blood or tissue under the skin by needle sticks, bites, wounds, surgery or transfusion (HIV, hepatitis B, tetanus)."],
+["Ch 13","Transmission: fecal-oral, food and waterborne","Ingestion of food or water contaminated with feces (cholera, Salmonella, E. coli, hepatitis A). Handwashing and sanitation prevent it."],
+["Ch 13","Transmission: vector-borne","Transmitted by a biological or mechanical arthropod vector such as a mosquito (malaria, West Nile virus), tick (Lyme disease) or tsetse fly (sleeping sickness)."],
+["Ch 13","Define: epidemiology and its importance to nosocomial infections","The study of the occurrence, distribution and determinants of disease in populations. Nosocomial (hospital-acquired) infections are tracked to find sources and routes (invasive devices, hands of staff, resistant strains) and to design infection control (handwashing, isolation, sterilization)."],
+// ---------- Chapter 14
+["Ch 14","Define: inflammation","A nonspecific response to injury or infection with redness, heat, swelling and pain. Brings phagocytes and fluid to the site."],
+["Ch 14","Define: chemotaxis","Movement of cells (phagocytes) toward a chemical signal (chemoattractant) from microbes or damaged tissue."],
+["Ch 14","Define: complement","A group of serum proteins (about 30) that, when activated in a cascade, lyse microbes (membrane attack complex), opsonize, attract phagocytes (chemotaxis), and promote inflammation."],
+["Ch 14","Define: interferon","Proteins released by virus-infected cells that signal neighboring cells to make antiviral proteins, blocking viral replication. Nonspecific, but species-specific."],
+["Ch 14","Define: lymphatic system","Network of vessels, nodes, and organs (spleen, thymus, tonsils) that returns tissue fluid to the blood, houses lymphocytes and filters out microbes."],
+["Ch 14","Define: opsonins","Molecules (antibodies, complement C3b) that coat microbes and make them easier for phagocytes to engulf (opsonization)."],
+["Ch 14","The body's three lines of defense","First line: skin, mucous membranes and their secretions (surface barriers). Second line: phagocytes, inflammation, fever, complement, interferon, NK cells. Third line: specific immune response (lymphocytes, antibodies)."],
+["Ch 14","Nonspecific vs specific defenses","Nonspecific (innate) defenses act the same against all pathogens, are immediate and have no memory. Specific (adaptive) defenses target particular antigens, take days to develop, and have memory."],
+["Ch 14","Major nonspecific second-line defenses","Phagocytosis, inflammation, fever, complement, interferons, and natural killer (NK) cells."],
+["Ch 14","Steps of inflammation","1) Tissue injury and chemical signals (histamine). 2) Vasodilation and increased permeability: redness, heat, swelling. 3) Phagocyte migration (chemotaxis, diapedesis) and phagocytosis. 4) Tissue repair; pus forms from dead cells."],
+["Ch 14","Mechanism of phagocytosis","Chemotaxis, adherence (opsonization helps), ingestion into a phagosome, fusion with a lysosome to form a phagolysosome, digestion, and elimination of residue."],
+["Ch 14","Name the five kinds of leukocytes","Neutrophils, eosinophils, basophils (granulocytes); lymphocytes and monocytes (agranulocytes)."],
+["Ch 14","Neutrophils: main function","Most abundant WBC. First responders; phagocytize bacteria in acute infections (pus)."],
+["Ch 14","Eosinophils: main function","Attack parasitic worms (helminths) by releasing toxic proteins; involved in allergic reactions."],
+["Ch 14","Basophils: main function","Release histamine and heparin; promote inflammation and allergic responses. (Mast cells are their tissue form.)"],
+["Ch 14","Lymphocytes: main function","B cells make antibodies; T cells provide cell-mediated immunity; NK cells kill infected and tumor cells. Key to specific immunity."],
+["Ch 14","Monocytes: main function","Leave the blood and become macrophages, which are phagocytes, and antigen-presenting cells. Dendritic cells present antigens."],
+// ---------- Chapter 15
+["Ch 15","Foreign vs self antigens","Self antigens are the body's own molecules (such as MHC) and are tolerated. Foreign antigens (from microbes, transplants, toxins) are recognized as nonself and trigger an immune response."],
+["Ch 15","Explain antigen-antibody specificity","Each antibody's variable region has a binding site that fits one particular epitope (portion of an antigen), like a lock and key. B cells make antibodies specific to one antigenic determinant."],
+["Ch 15","Name the five classes of immunoglobulins","IgG, IgA, IgM, IgD, IgE."],
+["Ch 15","IgG: rank and function","Most abundant (about 80%). Crosses the placenta (passive immunity to fetus), neutralizes toxins, opsonizes, activates complement. The main antibody of the secondary response."],
+["Ch 15","IgA: rank and function","Second most abundant. Secretory antibody in saliva, tears, mucus, breast milk and GI secretions; protects mucous membranes."],
+["Ch 15","IgM: rank and function","Third most abundant. Largest (pentamer). First antibody made in the primary response; best at activating complement and agglutination."],
+["Ch 15","IgD: rank and function","Least understood and low in blood. Found on B cell surfaces as a receptor that helps activate B cells."],
+["Ch 15","IgE: rank and function","Least abundant in blood. Binds to mast cells and basophils and causes allergies (immediate hypersensitivity); defends against parasitic worms."],
+["Ch 15","Role of complement in the immune system","Activated by antibody-antigen complexes (classical pathway) or by microbe surfaces. Causes lysis (membrane attack complex), opsonization (C3b), chemotaxis, and inflammation (C3a, C5a)."],
+["Ch 15","Humoral vs cellular immunity","Humoral: B cells and antibodies in body fluids; fights extracellular microbes and toxins. Cell-mediated: T cells (cytotoxic T cells and helper T cells) act directly on infected cells, tumor cells and transplants; fights intracellular pathogens."],
+["Ch 15","Innate vs acquired immunity","Innate: present from birth, nonspecific, no memory. Acquired (adaptive): develops after exposure, specific, with memory."],
+["Ch 15","Active vs passive immunity","Active: the person's own immune system makes antibodies after exposure or vaccination. Long-lasting, with memory. Passive: antibodies made in another person or animal are transferred. Immediate but short-lived, no memory."],
+["Ch 15","Natural vs artificial immunity (examples)","Natural active: getting the disease. Artificial active: vaccination. Natural passive: antibodies through the placenta or breast milk. Artificial passive: injection of immune globulin or antitoxin."],
+["Ch 15","Define: antibody","A protein (immunoglobulin) made by plasma cells in response to a specific antigen, which binds that antigen."],
+["Ch 15","Define: antigen","A molecule (usually a protein or polysaccharide) that is recognized as foreign and triggers an immune response. Binds antibodies."],
+["Ch 15","Define: leukocyte","A white blood cell. Involved in defense against infection."],
+["Ch 15","Define: MHC","Major histocompatibility complex. Self-marker proteins on cell surfaces. Class I on all nucleated cells (present to CD8 T cells); Class II on antigen-presenting cells (present to CD4 helper T cells)."],
+["Ch 15","Define: immunology","The study of the immune system and how the body defends itself against disease and foreign substances."],
+["Ch 15","Define: NK cells","Natural killer cells. Lymphocytes of innate immunity that kill virus-infected cells and tumor cells without prior sensitization."],
+// ---------- Chapter 16
+["Ch 16","Immunity vs hypersensitivity","Immunity is a protective, beneficial response to antigens. Hypersensitivity is an exaggerated or inappropriate immune response to an antigen (allergen) that damages the host's own tissues."],
+["Ch 16","Immediate hypersensitivity (Type I)","IgE-mediated. Allergen binds IgE on mast cells and basophils, which release histamine within minutes. Examples: hay fever, asthma, food allergies, and anaphylaxis (systemic)."],
+["Ch 16","Type II hypersensitivity","Cytotoxic. Antibodies (IgG, IgM) bind antigens on cell surfaces and cause lysis by complement. Examples: transfusion reactions, Rh incompatibility (hemolytic disease of the newborn)."],
+["Ch 16","Type III hypersensitivity","Immune complex. Antigen-antibody complexes deposit in tissues and activate complement and inflammation. Examples: serum sickness, lupus, glomerulonephritis, rheumatoid arthritis."],
+["Ch 16","Delayed hypersensitivity (Type IV)","T cell-mediated, taking 24-72 hours, with no antibody involvement. Examples: tuberculin (TB skin) test, contact dermatitis (poison ivy, nickel), graft rejection."],
+["Ch 16","Autoimmune diseases (with examples)","The immune system loses tolerance and attacks self antigens. Examples: lupus, rheumatoid arthritis, type 1 diabetes, multiple sclerosis, Graves disease, myasthenia gravis, rheumatic fever."],
+["Ch 16","Immunodeficiency diseases (with examples)","Failure of part of the immune system. Primary (congenital): SCID, DiGeorge syndrome, agammaglobulinemia. Secondary (acquired): AIDS (HIV destroys CD4 helper T cells), or from drugs, cancer therapy, malnutrition."],
+// ---------- Chapter 17
+["Ch 17","Why take specimens aseptically even from nonsterile sites with selective media?","To avoid contaminating the specimen with other microbes (the lab worker's or environmental), which could give false results and misidentify the pathogen. It also protects the collector from infection. Selective media only reduce, not eliminate, unwanted growth."],
+["Ch 17","Phenotypic methods of identification","Based on the observable characteristics: morphology, Gram stain, growth on media, biochemical tests (fermentation, enzymes), and metabolic traits."],
+["Ch 17","Genotypic methods of identification","Based on analysis of the microbe's DNA or RNA: PCR, DNA probes, nucleic acid hybridization, 16S rRNA sequencing, and gel electrophoresis."],
+["Ch 17","Immunological methods of identification","Based on antibody-antigen reactions: serological tests such as ELISA, agglutination, precipitation, fluorescent antibody and Western blot. Can detect antigens in a specimen or a patient's antibodies."],
+// ---------- Chapters 18-23: disease
+["Skin & Eyes","Toxic shock syndrome: agent, toxin and disease","Staphylococcus aureus (Gram-positive coccus) or Streptococcus pyogenes. Toxin (TSST-1) acts as a superantigen, activating a massive number of T cells and monocytes and flooding the body with cytokines. Causes fever, rash, low blood pressure and organ failure. Linked to tampons and wounds. Treat: remove the source, antibiotics, fluids."],
+["Skin & Eyes","Scarlet fever: agent and signs","Streptococcus pyogenes (group A beta-hemolytic Gram-positive coccus) strains that carry a lysogenic phage for erythrogenic toxin. Strep throat, a sandpaper-like red rash, strawberry tongue and fever. Spread by respiratory droplets. Treated with penicillin."],
+["Skin & Eyes","Chickenpox: agent, features and prevention","Varicella-zoster virus (enveloped DNA herpesvirus). Itchy vesicular rash and fever. Spread by respiratory droplets and contact. Remains latent in nerve ganglia and may reactivate as shingles. Vaccine available; acyclovir for treatment in severe cases."],
+["Skin & Eyes","Smallpox: agent and status","Variola virus (poxvirus; large enveloped DNA virus). Fever and pustular rash. Spread by respiratory droplets and contact. Eradicated in 1980 through vaccination (vaccinia virus)."],
+["Skin & Eyes","Conjunctivitis (pinkeye): possible agents","Inflammation of the conjunctiva. Bacteria: Haemophilus influenzae, Staphylococcus aureus, S. pneumoniae. Viruses: adenovirus. Chlamydia trachomatis causes trachoma; Neisseria gonorrhoeae causes ophthalmia neonatorum in newborns. Spread by contact."],
+["Nervous System","Meningitis: agents and features","Inflammation of the meninges. Bacterial agents: Haemophilus influenzae type b, Neisseria meningitidis (Gram-negative diplococcus), Streptococcus pneumoniae. Fever, severe headache, stiff neck. Spread by respiratory droplets. Vaccines exist; treated with IV antibiotics (ceftriaxone)."],
+["Nervous System","Neisseria meningitidis: classification and signature signs","Gram-negative diplococcus. Meningococcal meningitis with petechial rash. Outbreaks occur in crowded settings (dorms, barracks). Vaccine available."],
+["Nervous System","Tetanus: agent, toxin and effect","Clostridium tetani, an anaerobic, Gram-positive, endospore-forming rod found in soil. Enters through puncture wounds. Tetanospasmin blocks inhibitory neurotransmitters, causing spastic paralysis (lockjaw). Prevented by DTaP/Td vaccine; treated with antitoxin (TIG) and wound care."],
+["Nervous System","Botulism: agent, toxin and effect","Clostridium botulinum, an anaerobic, Gram-positive, endospore-forming rod. Botulinum toxin blocks the release of acetylcholine, causing flaccid paralysis. From improperly canned foods (intoxication); infant botulism from honey or spores. Treated with antitoxin and ventilation."],
+["Nervous System","Encephalitis: causes and transmission","Inflammation of the brain. Often viral: West Nile, Eastern equine and St. Louis encephalitis viruses (mosquito vectors), herpes simplex virus, and rabies virus (bite of an infected animal). Rabies is preventable with post-exposure vaccine."],
+["Nervous System","African sleeping sickness: agent and vector","Trypanosoma brucei gambiense or rhodesiense, a flagellated protozoan. Spread by the tsetse fly. Causes fever and then CNS invasion with sleep disturbances, coma and death. Evades immunity by antigenic variation."],
+["Cardiovascular","Endocarditis: agents and risk","Infection of the endocardium and heart valves. Viridans streptococci (subacute, damaged valves), Staphylococcus aureus (acute, IV drug use). Gets in from the bloodstream (dental work). Treated with long-term IV antibiotics."],
+["Cardiovascular","Sepsis / septicemia","Bacteria and their toxins in the blood causing a systemic inflammatory response. Gram-negative bacteria release endotoxin (LPS), which can cause septic shock. Treated with prompt antibiotics and supportive care."],
+["Cardiovascular","Malaria: agent, vector and signs","Plasmodium (P. falciparum, vivax, malariae, ovale), a sporozoan protozoan. Spread by the female Anopheles mosquito. Parasites infect liver and RBCs, causing cycles of chills, fever and anemia. Treated with chloroquine or artemisinin; control by bed nets and mosquito control."],
+["Cardiovascular","HIV: agent, target and transmission","Human immunodeficiency virus, an enveloped RNA retrovirus (uses reverse transcriptase). Infects CD4 helper T cells, leading to AIDS. Transmitted by sexual contact, blood and needles, and from mother to child. Treated with antiretroviral combination therapy; no vaccine."],
+["Cardiovascular","Rheumatic fever: cause","An autoimmune complication following untreated Streptococcus pyogenes (group A strep) infection. Antibodies cross-react with heart, joint and brain tissue, damaging heart valves. Prevented by treating strep throat with penicillin."],
+["Cardiovascular","Anthrax: agent and forms","Bacillus anthracis, an aerobic, Gram-positive, endospore-forming rod. Cutaneous (black eschar, most common), gastrointestinal (contaminated meat), and inhalation (deadliest; woolsorter's disease). Treated with ciprofloxacin or doxycycline; vaccine for high-risk people."],
+["Respiratory","Sinusitis / common cold","Common cold: mainly rhinoviruses (and coronaviruses), spread by droplets and contact. Sinusitis is inflammation of the sinuses, often a secondary bacterial infection (S. pneumoniae, H. influenzae). No cure for colds; treat symptoms."],
+["Respiratory","Otitis externa vs otitis media","Externa (swimmer's ear): outer ear canal infection, often Pseudomonas aeruginosa. Media: middle ear infection that follows a respiratory infection through the Eustachian tube; Streptococcus pneumoniae, Haemophilus influenzae, Moraxella catarrhalis. Common in children."],
+["Respiratory","Laryngitis","Inflammation of the larynx and vocal cords causing hoarseness or loss of voice. Usually viral (common cold viruses); sometimes bacterial or from overuse."],
+["Respiratory","Pharyngitis (strep throat): agent","Streptococcus pyogenes (group A strep), a Gram-positive coccus in chains with beta hemolysis. Sore throat and fever. Diagnosed by rapid strep test; treated with penicillin to prevent rheumatic fever. Many sore throats are viral."],
+["Respiratory","Candidiasis: agent and sites","Candida albicans, a dimorphic yeast (opportunistic fungus). Oral thrush (white patches) and vaginal yeast infections. Occurs after antibiotics or in immunocompromised patients. Treated with nystatin or fluconazole."],
+["Respiratory","Diphtheria: agent, toxin and prevention","Corynebacterium diphtheriae, a Gram-positive rod. Diphtheria toxin (from a lysogenic phage) inhibits protein synthesis. Forms a gray pseudomembrane in the throat that can block airways. Prevented by DTaP vaccine; antitoxin and antibiotics for treatment."],
+["Respiratory","Pertussis (whooping cough): agent and signs","Bordetella pertussis, a Gram-negative coccobacillus. Toxins destroy ciliated cells. Severe coughing fits with a whoop. Spread by respiratory droplets. Prevented by DTaP/Tdap; treated with macrolides."],
+["Respiratory","Tuberculosis: agent, features, and treatment","Mycobacterium tuberculosis, an acid-fast rod with a waxy mycolic acid wall. Airborne. Forms tubercles in the lungs and can lie latent. Long-term multi-drug treatment (isoniazid, rifampin, ethambutol, pyrazinamide). BCG vaccine in some countries; TB skin test (PPD)."],
+["Respiratory","Pneumonia: pneumococcal","Streptococcus pneumoniae, a Gram-positive diplococcus with a capsule. The most common bacterial pneumonia. Fever, cough and rusty sputum. Pneumococcal vaccine; treated with penicillin or macrolides."],
+["Respiratory","Pneumonia: Haemophilus influenzae","H. influenzae, a Gram-negative coccobacillus. Causes pneumonia, meningitis and otitis. Hib vaccine prevents type b disease in children."],
+["Respiratory","Pneumonia: Mycoplasma pneumoniae","Mycoplasma pneumoniae, a tiny bacterium with no cell wall (so penicillin is ineffective). Causes primary atypical (walking) pneumonia. Treated with tetracycline or macrolides."],
+["Respiratory","Viral pneumonias","Caused by influenza virus, respiratory syncytial virus (RSV), adenovirus and coronaviruses. Spread by droplets. Antibiotics do not work; antivirals or vaccines for some."],
+["GI Tract","Food poisoning: infection vs intoxication","Intoxication: toxin is already in the food (Staphylococcus aureus, Clostridium botulinum); fast onset (1-6 hours). Infection: the microbe grows in the intestine (Salmonella, E. coli, Vibrio); slower onset (hours to days)."],
+["GI Tract","Staphylococcus aureus food poisoning","Heat-stable enterotoxin preformed in food (custards, salads, ham, salty foods) left at room temperature by food handlers. Rapid onset of vomiting and diarrhea, lasting a day or less. Cannot be destroyed by reheating."],
+["GI Tract","Salmonella enterica: classification and sources","Gram-negative rod (enteric). Salmonellosis from poultry, eggs, meat and reptiles. Fever, diarrhea and cramps. S. typhi causes typhoid fever. Prevention: cooking food well and hygiene."],
+["GI Tract","Vibrio cholerae: agent, toxin and signs","Gram-negative curved rod. Cholera toxin makes cells pump out water and electrolytes, causing profuse rice-water diarrhea and dehydration. Spread by contaminated water. Treated with oral rehydration; antibiotics help."],
+["GI Tract","E. coli O157:H7: agent and effects","Gram-negative rod. Enterohemorrhagic strain with Shiga toxin. Bloody diarrhea; can lead to hemolytic uremic syndrome (kidney failure). From undercooked ground beef, raw produce, unpasteurized juice. Antibiotics are not recommended."],
+["Urogenital","Vaginitis: causes","Candida albicans (yeast infection), Trichomonas vaginalis (a flagellated protozoan, STI treated with metronidazole), and bacterial vaginosis (Gardnerella vaginalis, overgrowth of anaerobes when lactobacilli decline)."],
+["Urogenital","Genital warts: agent and risks","Human papillomavirus (HPV), a naked DNA virus. Spread by sexual contact. Some types cause cervical and other cancers. HPV vaccine (Gardasil) prevents infection."],
+["Urogenital","Gonorrhea: agent, signs and complications","Neisseria gonorrhoeae, a Gram-negative diplococcus. Sexual contact. Discharge and painful urination (often asymptomatic in women); can cause pelvic inflammatory disease and sterility; ophthalmia neonatorum in newborns. Treated with ceftriaxone; resistance is growing."],
+["Urogenital","Chlamydia: agent and features","Chlamydia trachomatis, an obligate intracellular bacterium with no peptidoglycan (hard to Gram stain). The most common reportable bacterial STI, often asymptomatic. Causes urethritis, PID and sterility. Treated with azithromycin or doxycycline."],
+["Urogenital","Syphilis: agent and stages","Treponema pallidum, a spirochete (best seen by darkfield microscopy). Sexual contact; can cross the placenta (congenital). Primary: painless chancre. Secondary: skin rash. Latent. Tertiary: gummas, heart and neurological damage. Treated with penicillin."]
+];
+
+(function(){
+  var KEY="micro-final-v1";
+  var STOP=new Set("about after also another because before being between both cannot could does each from have into many more most much must only other over same some such than that their them then there these they this those through under used uses using very were what when where which while with within without would your".split(" "));
+  var cards=CARDS.map(function(c,i){return {id:i,ch:c[0],q:c[1],a:c[2],kw:keywords(c[2])}});
+  var chapters=[];cards.forEach(function(c){if(chapters.indexOf(c.ch)<0)chapters.push(c.ch)});
+  var state={prog:{},sel:new Set(chapters),onlyHard:false,skipType:false,recent:[],cur:null,revealed:false,typed:"",score:0};
+  try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.prog)state.prog=s.prog;}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({prog:state.prog}))}catch(e){}}
+  function P(id){return state.prog[id]||(state.prog[id]={w:3,n:0,g:null})}
+  function stem(w){return w.slice(0,Math.min(w.length,6))}
+  function words(t){return (t.toLowerCase().match(/[a-z0-9]+/g)||[])}
+  function keywords(a){var seen={},out=[];words(a).forEach(function(w){if(w.length>=4&&!STOP.has(w)){var s=stem(w);if(!seen[s]){seen[s]=1;out.push(s)}}});return out}
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  var $=function(id){return document.getElementById(id)};
+
+  function pool(){
+    return cards.filter(function(c){
+      if(!state.sel.has(c.ch))return false;
+      if(state.onlyHard){var p=state.prog[c.id];return p&&p.n>0&&p.w>=3}
+      return true});
+  }
+  function pick(){
+    var list=pool();if(!list.length)return null;
+    var avoid=state.recent.slice(-Math.min(4,Math.floor(list.length/2)));
+    var cand=list.filter(function(c){return avoid.indexOf(c.id)<0});
+    if(!cand.length)cand=list;
+    var tot=0;cand.forEach(function(c){tot+=P(c.id).w});
+    var r=Math.random()*tot;
+    for(var i=0;i<cand.length;i++){r-=P(cand[i].id).w;if(r<=0)return cand[i]}
+    return cand[cand.length-1];
+  }
+  function grade(g){
+    var p=P(state.cur.id);
+    if(g===0)p.w=Math.min(12,p.w*1.8+1.2);
+    else if(g===1)p.w=Math.min(12,p.w*1.2+.5);
+    else if(g===2)p.w=Math.max(.6,p.w*.65);
+    else p.w=Math.max(.25,p.w*.4);
+    p.n++;p.g=g;state.recent.push(state.cur.id);save();next();
+  }
+  function next(){state.cur=pick();state.revealed=false;state.typed="";renderStudy();renderStats()}
+  function level(w){return w>=7?4:w>=4.5?3:w>=2.5?2:w>=1?1:0}
+  function dots(w){var l=Math.max(1,level(w)),h="";for(var i=0;i<4;i++)h+='<i class="'+(i<l?"on":"")+'"></i>';return '<span class="diff" title="Difficulty weight '+w.toFixed(1)+'">'+h+'</span>'}
+
+  function renderStats(){
+    var seen=0,hard=0,mastered=0;
+    cards.forEach(function(c){var p=state.prog[c.id];if(p&&p.n>0){seen++;if(p.w>=4.5)hard++;if(p.w<1.2)mastered++}});
+    $("stats").innerHTML='<span><b>'+seen+'</b>/'+cards.length+' seen</span><span><b>'+hard+'</b> hard</span><span><b>'+mastered+'</b> mastered</span>';
+  }
+  function renderFilters(){
+    var h='<button class="chip ctl" data-act="all">All</button><button class="chip ctl" data-act="none">None</button>';
+    chapters.forEach(function(c){h+='<button class="chip" aria-pressed="'+state.sel.has(c)+'" data-ch="'+esc(c)+'">'+esc(c)+'</button>'});
+    $("filters").innerHTML=h;
+  }
+  $("filters").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    if(b.dataset.act==="all")state.sel=new Set(chapters);
+    else if(b.dataset.act==="none")state.sel=new Set();
+    else{var c=b.dataset.ch;state.sel.has(c)?state.sel.delete(c):state.sel.add(c)}
+    renderFilters();refresh();
+  });
+  $("onlyHard").onchange=function(){state.onlyHard=this.checked;refresh()};
+  $("skipType").onchange=function(){state.skipType=this.checked;if(tab==="study")renderStudy()};
+
+  function refresh(){if(tab==="study"){next()}else renderCards()}
+
+  function renderStudy(){
+    var c=state.cur,m=$("main");
+    if(!c){m.innerHTML='<div class="card empty">'+(state.onlyHard?'No struggling cards yet. Answer some cards first, or turn off the filter.':'Select at least one chapter.')+'</div>';return}
+    var p=P(c.id);
+    var h='<div class="card"><div class="meta"><span>'+esc(c.ch)+'</span>'+dots(p.w)+'</div><h2 class="q">'+esc(c.q)+'</h2>';
+    if(!state.revealed){
+      if(!state.skipType)h+='<textarea id="typed" placeholder="Type what you remember..." aria-label="Your answer"></textarea>';
+      h+='<div class="row"><button class="btn" id="check">'+(state.skipType?'Flip card':'Check answer')+'</button>'+(state.skipType?'':'<span class="hint">Enter to check, Shift+Enter for a new line</span>')+'</div>';
+    }else{
+      var tw=new Set(words(state.typed).map(stem));
+      var hit=0;c.kw.forEach(function(k){if(tw.has(k))hit++});
+      var pct=c.kw.length?hit/c.kw.length:0;
+      state.score=pct;
+      var ansHtml=esc(c.a).replace(/[A-Za-z0-9]+/g,function(w){
+        var l=w.toLowerCase();
+        if(l.length>=4&&!STOP.has(l)&&c.kw.indexOf(stem(l))>=0)return tw.has(stem(l))?'<mark>'+w+'</mark>':'<u>'+w+'</u>';return w});
+      h+='<div class="result">';
+      if(!state.skipType){
+        h+='<div><div class="label">Your answer</div><div class="yours">'+(state.typed.trim()?esc(state.typed):'(nothing typed)')+'</div></div>';
+        h+='<div class="score"><span>Key terms matched</span><div class="bar"><span style="width:'+Math.round(pct*100)+'%"></span></div><span>'+Math.round(pct*100)+'%</span></div>';
+      }
+      h+='<div><div class="label">Answer</div><div class="ans">'+ansHtml+'</div></div>';
+      var sug=state.skipType?-1:(pct<.25?0:pct<.5?1:pct<.8?2:3);
+      var names=["Missed","Hard","Good","Easy"],subs=["see again soon","see often","see later","see rarely"];
+      h+='<div><div class="label">How did you do? (keys 1-4)</div><div class="grades">';
+      for(var g=0;g<4;g++)h+='<button data-g="'+g+'" class="'+(g===sug?'sug':'')+'">'+(g+1)+'. '+names[g]+'<small>'+subs[g]+'</small></button>';
+      h+='</div></div></div>';
+    }
+    h+='</div>';m.innerHTML=h;
+    if(!state.revealed){var t=$("typed");if(t){t.focus();t.value=state.typed;}}
+  }
+  $("main").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    if(b.id==="check")reveal();
+    else if(b.dataset.g!==undefined)grade(+b.dataset.g);
+  });
+  function reveal(){var t=$("typed");state.typed=t?t.value:"";state.revealed=true;renderStudy();var s=document.querySelector(".grades");if(s&&s.scrollIntoView&&window.innerHeight<800)s.scrollIntoView({block:"nearest"})}
+  document.addEventListener("keydown",function(e){
+    if(tab!=="study"||!state.cur)return;
+    if(e.target.id==="typed"&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();reveal();return}
+    if(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT")return;
+    if(state.revealed&&"1234".indexOf(e.key)>=0&&e.key.length===1){grade(+e.key-1)}
+    else if(!state.revealed&&state.skipType&&(e.key===" "||e.key==="Enter")){e.preventDefault();reveal()}
+  });
+
+  var tab="study";
+  function setTab(t){
+    tab=t;$("tab-study").setAttribute("aria-selected",t==="study");$("tab-cards").setAttribute("aria-selected",t==="cards");
+    $("onlyHard").parentElement.hidden=false;
+    if(t==="study")next();else renderCards();
+  }
+  $("tab-study").onclick=function(){setTab("study")};
+  $("tab-cards").onclick=function(){setTab("cards")};
+
+  var query="";
+  function renderCards(){
+    var m=$("main");
+    var bars='<div class="chapterbars">';
+    chapters.forEach(function(ch){
+      var cs=cards.filter(function(c){return c.ch===ch}),done=0;
+      cs.forEach(function(c){var p=state.prog[c.id];if(p&&p.n>0&&p.w<2.5)done++});
+      bars+='<div class="cb"><span>'+esc(ch)+' <span class="hint">'+done+'/'+cs.length+' solid</span></span><div class="bar"><span style="width:'+Math.round(100*done/cs.length)+'%"></span></div></div>';
+    });bars+='</div>';
+    var h=bars+'<div class="toolbar"><input type="search" id="search" placeholder="Search cards" aria-label="Search cards" value="'+esc(query)+'"><button class="btn ghost danger" id="reset">Reset progress</button></div><div class="list" id="list"></div>';
+    m.innerHTML=h;
+    $("search").oninput=function(){query=this.value;fillList()};
+    var rb=$("reset");rb.onclick=function(){
+      if(rb.dataset.arm){state.prog={};save();renderStats();renderCards()}
+      else{rb.dataset.arm=1;rb.textContent="Click again to erase all progress"}};
+    fillList();
+  }
+  function fillList(){
+    var q=query.toLowerCase(),h="",n=0;
+    cards.forEach(function(c){
+      if(!state.sel.has(c.ch))return;
+      var p=state.prog[c.id];
+      if(state.onlyHard&&!(p&&p.n>0&&p.w>=3))return;
+      if(q&&(c.q+" "+c.a).toLowerCase().indexOf(q)<0)return;
+      n++;
+      var w=p?p.w:3,col=!p||!p.n?"var(--line)":w>=4.5?"var(--bad)":w>=2.5?"var(--warn)":"var(--good)";
+      h+='<details class="item"><summary><span class="dot" style="background:'+col+'"></span><span class="t">'+esc(c.q)+'</span><span class="c">'+esc(c.ch)+'</span></summary><p>'+esc(c.a)+'</p></details>';
+    });
+    $("list").innerHTML=h||'<div class="empty">No cards match.</div>';
+  }
+  renderFilters();renderStats();next();
+})();
+</script>
+
+</body></html>
